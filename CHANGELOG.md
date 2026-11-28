@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [8.0.0](https://github.com/BlackGlory/parse-favicon/compare/v7.0.3...v8.0.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* Node.js v18 => Node.js v22
+
+* upgrade dependencies ([e767fe5](https://github.com/BlackGlory/parse-favicon/commit/e767fe50de9e90454dd1e818e6d3859579dec9ee))
+
 ### [7.0.3](https://github.com/BlackGlory/parse-favicon/compare/v7.0.2...v7.0.3) (2026-05-23)
 
 ### [7.0.2](https://github.com/BlackGlory/parse-favicon/compare/v7.0.1...v7.0.2) (2024-12-23)
