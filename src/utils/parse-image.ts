@@ -5,15 +5,20 @@ import { ISize } from '@src/types.js'
 import { map, uniqBy, toArray, filter } from 'iterable-operator'
 import { isntUndefined, pipe } from 'extra-utils'
 import { CustomError } from '@blackglory/errors'
+import { lazy } from '@blackglory/prelude'
 
 export interface IImage {
   type: string
   size: 'any' | ISize | ISize[]
 }
 
+const getTextDecoder = lazy(() => new TextDecoder('utf-8'))
+
 export class UnknownImageFormatError extends CustomError {}
 
-export async function parseImage(buffer: Buffer): Promise<IImage> {
+export async function parseImage(
+  buffer: Uint8Array<ArrayBufferLike>
+): Promise<IImage> {
   const type = await fileTypeFromBuffer(buffer)
   if (type) {
     if (isImage(type.mime)) {
@@ -22,25 +27,29 @@ export async function parseImage(buffer: Buffer): Promise<IImage> {
       , size: parseImageSize(buffer)
       }
     }
-    if (isXML(type.mime) && isSvg(buffer.toString('utf-8'))) {
+    if (isXML(type.mime) && isSvg(bufferToString(buffer))) {
       return parseAsSvg(buffer)
     }
   } else {
-    if (isSvg(buffer.toString('utf-8'))) {
+    if (isSvg(bufferToString(buffer))) {
       return parseAsSvg(buffer)
     }
   }
   throw new UnknownImageFormatError()
 }
 
-function parseAsSvg(buffer: Buffer): IImage {
+function bufferToString(buffer: Uint8Array<ArrayBufferLike>): string {
+  return getTextDecoder().decode(buffer)
+}
+
+function parseAsSvg(buffer: Uint8Array<ArrayBufferLike>): IImage {
   return {
     type: 'image/svg+xml'
   , size: parseImageSize(buffer)
   }
 }
 
-function parseImageSize(buffer: Buffer): IImage['size'] {
+function parseImageSize(buffer: Uint8Array<ArrayBufferLike>): IImage['size'] {
   const result = imageSize(buffer)
   if (result.images) {
     return pipe(

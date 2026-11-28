@@ -28,11 +28,11 @@ export function parseFavicon(
   }
   const fetchBuffer: BufferFetcher | undefined =
     _fetchBuffer
-    ? (url: string): Awaitable<ArrayBuffer> => {
-        const absoluteURL = new URL(url, pageURL).href
-        return _fetchBuffer(absoluteURL)
-      }
-    : undefined
+  ? (url: string): Awaitable<ArrayBuffer> => {
+      const absoluteURL = new URL(url, pageURL).href
+      return _fetchBuffer(absoluteURL)
+    }
+  : undefined
 
   return new Observable(observer => {
     parse(icon => observer.next(icon))
@@ -58,7 +58,7 @@ export function parseFavicon(
       , async (url: string): Promise<IImage | null> => {
           const arrayBuffer = await getResultAsync(() => fetchBuffer(url))
           if (!arrayBuffer) return null
-          const buffer = Buffer.from(arrayBuffer)
+          const buffer = new Uint8Array(arrayBuffer)
 
           try {
             return await parseImage(buffer)

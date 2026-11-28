@@ -86,6 +86,6 @@ function getFixturePath(filename: string) {
   return path.join(__dirname, `../fixtures/${filename}`)
 }
 
-function fetchBuffer(path: string): Promise<Buffer> {
+function fetchBuffer(path: string): Promise<Uint8Array<ArrayBufferLike>> {
   return fs.readFile(getFixturePath(path))
 }
