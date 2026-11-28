@@ -1,13 +1,13 @@
 import { queryAll, css } from '@blackglory/query'
 import { filter, map, toArray } from 'iterable-operator'
 import { pipe } from 'extra-utils'
-import { parseHTML } from '@utils/parse-html.js'
+import { TextParser } from '@utils/text-parser.js'
 import { extractAttributes } from '@utils/extract-attributes.js'
 import { IIcon } from '@src/types.js'
 import { isAbsoluteOrRelativeURLString } from '@utils/is-absolute-or-relative-url-string.js'
 
-export function parseIE11Tiles(html: string): IIcon[] {
-  const document = parseHTML(html)
+export function parseIE11Tiles(textParser: TextParser, html: string): IIcon[] {
+  const document = textParser.parseHTML(html)
 
   return [
     ...extractIE11TileIcons(

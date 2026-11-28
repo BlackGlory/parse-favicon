@@ -1,28 +1,40 @@
-import { describe, test, it, expect, vi } from 'vitest'
+import { describe, test, it, expect, vi, afterAll } from 'vitest'
 import { getErrorAsync } from 'return-style'
 import { dedent } from 'extra-tags'
 import { parseIEConfig } from '@src/parse-ie-config.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 describe('parseIEConfig', () => {
   it('call fetcher to get resource', async () => {
-    const fetcher = vi.fn(() => { throw new Error() })
+    const fetchText = vi.fn(() => { throw new Error() })
     const html = `
       <meta name="msapplication-config" content="path/to/ieconfig.xml">
     `
 
-    getErrorAsync(() => parseIEConfig(html, fetcher))
+    getErrorAsync(() => parseIEConfig({
+      textParser
+    , fetchText
+    , html
+    }))
 
-    expect(fetcher).toBeCalledTimes(1)
-    expect(fetcher).toBeCalledWith('path/to/ieconfig.xml')
+    expect(fetchText).toBeCalledTimes(1)
+    expect(fetchText).toBeCalledWith('path/to/ieconfig.xml')
   })
 
   test('config cannot fetch', async () => {
-    const fetcher = () => { throw new Error() }
+    const fetchText = () => { throw new Error() }
     const html = `
       <meta name="msapplication-config" content="path/to/ieconfig.xml">
     `
 
-    const result = await parseIEConfig(html, fetcher)
+    const result = await parseIEConfig({
+      textParser
+    , fetchText
+    , html
+    })
 
     expect(result).toEqual([])
   })
@@ -44,7 +56,11 @@ describe('parseIEConfig', () => {
         </browserconfig>
       `
 
-      const result = await parseIEConfig(html, () => config)
+      const result = await parseIEConfig({
+        textParser
+      , fetchText: () => config
+      , html
+      })
 
       expect(result).toMatchObject([
         {
@@ -72,7 +88,11 @@ describe('parseIEConfig', () => {
         </browserconfig>
       `
 
-      const result = await parseIEConfig(html, () => config)
+      const result = await parseIEConfig({
+        textParser
+      , fetchText: () => config
+      , html
+      })
 
       expect(result).toMatchObject([
         {
@@ -100,7 +120,11 @@ describe('parseIEConfig', () => {
         </browserconfig>
       `
 
-      const result = await parseIEConfig(html, () => config)
+      const result = await parseIEConfig({
+        textParser
+      , fetchText: () => config
+      , html
+      })
 
       expect(result).toMatchObject([
         {
@@ -128,7 +152,11 @@ describe('parseIEConfig', () => {
         </browserconfig>
       `
 
-      const result = await parseIEConfig(html, () => config)
+      const result = await parseIEConfig({
+        textParser
+      , fetchText: () => config
+      , html
+      })
 
       expect(result).toMatchObject([
         {

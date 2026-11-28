@@ -14,6 +14,7 @@ import { Awaitable, go } from '@blackglory/prelude'
 import { each } from 'extra-promise'
 import { memoizeAsync } from 'extra-memoize'
 import { Cache } from '@extra-memoize/memory-cache'
+import { TextParser } from '@utils/text-parser.js'
 
 export { IIcon, TextFetcher, BufferFetcher } from './types.js'
 
@@ -35,21 +36,33 @@ export function parseFavicon(
   : undefined
 
   return new Observable(observer => {
-    parse(icon => observer.next(icon))
-      .then(() => observer.complete())
-      .catch(err => observer.error(err))
+    go(async () => {
+      const textParser = new TextParser()
+
+      try {
+        await parse(textParser, icon => observer.next(icon))
+        observer.complete()
+      } catch (err) {
+        observer.error(err)
+      } finally {
+        textParser.dispose()
+      }
+    })
   })
 
-  async function parse(publish: (icon: IIcon) => void): Promise<void> {
+  async function parse(
+    textParser: TextParser
+  , publishIcon: (icon: IIcon) => void
+  ): Promise<void> {
     const html = await fetchText(pageURL)
 
     const icons = [
-      ...parseAppleTouchIcons(html)
-    , ...parseFluidIcons(html)
-    , ...parseIcons(html)
-    , ...parseIE11Tiles(html)
-    , ...parseMaskIcons(html)
-    , ...parseWindows8Tiles(html)
+      ...parseAppleTouchIcons(textParser, html)
+    , ...parseFluidIcons(textParser, html)
+    , ...parseIcons(textParser, html)
+    , ...parseIE11Tiles(textParser, html)
+    , ...parseMaskIcons(textParser, html)
+    , ...parseWindows8Tiles(textParser, html)
     ]
 
     if (fetchBuffer) {
@@ -72,29 +85,37 @@ export function parseFavicon(
         each(icons, async icon => {
           const image = await fetchImage(icon.url)
           const newIcon = await createIconBasedOnIconAndImage(icon, image)
-          publish(newIcon)
+          publishIcon(newIcon)
         })
       , go(async () => {
-          const icons = await parseIEConfig(html, fetchText)
+          const icons = await parseIEConfig({
+            textParser
+          , fetchText
+          , html
+          })
           await each(icons, async icon => {
             const image = await fetchImage(icon.url)
             const newIcon = await createIconBasedOnIconAndImage(icon, image)
-            publish(newIcon)
+            publishIcon(newIcon)
           })
         })
       , go(async () => {
-          const icons = await parseManifest(html, fetchText)
+          const icons = await parseManifest({
+            textParser
+          , fetchText
+          , html
+          })
           await each(icons, async icon => {
             const image = await fetchImage(icon.url)
             const newIcon = await createIconBasedOnIconAndImage(icon, image)
-            publish(newIcon)
+            publishIcon(newIcon)
           })
         })
       , each(getDefaultIconUrls(), async url => {
           const image = await fetchImage(url)
 
           if (image) {
-            publish({
+            publishIcon({
               url
             , reference: url
             , type: image.type
@@ -104,16 +125,24 @@ export function parseFavicon(
         })
       ])
     } else {
-      icons.forEach(publish)
+      icons.forEach(publishIcon)
 
       await Promise.all([
         go(async () => {
-          const icons = await parseIEConfig(html, fetchText)
-          icons.forEach(publish)
+          const icons = await parseIEConfig({
+            textParser
+          , fetchText
+          , html
+          })
+          icons.forEach(publishIcon)
         })
       , go(async () => {
-          const icons = await parseManifest(html, fetchText)
-          icons.forEach(publish)
+          const icons = await parseManifest({
+            textParser
+          , fetchText
+          , html
+          })
+          icons.forEach(publishIcon)
         })
       ])
     }

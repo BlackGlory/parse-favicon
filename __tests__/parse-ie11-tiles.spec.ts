@@ -1,5 +1,9 @@
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, afterAll } from 'vitest'
 import { parseIE11Tiles } from '@src/parse-ie11-tiles.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 describe('parseIE11Tiles', () => {
   test('square70x70logo', () => {
@@ -8,7 +12,7 @@ describe('parseIE11Tiles', () => {
       <meta name="msapplication-square70x70logo" content="path/to/icon.png">
     `
 
-    const result = parseIE11Tiles(html)
+    const result = parseIE11Tiles(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -26,7 +30,7 @@ describe('parseIE11Tiles', () => {
       <meta name="msapplication-square150x150logo" content="path/to/icon.png">
     `
 
-    const result = parseIE11Tiles(html)
+    const result = parseIE11Tiles(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -44,7 +48,7 @@ describe('parseIE11Tiles', () => {
       <meta name="msapplication-square310x310logo" content="path/to/icon.png">
     `
 
-    const result = parseIE11Tiles(html)
+    const result = parseIE11Tiles(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -62,7 +66,7 @@ describe('parseIE11Tiles', () => {
       <meta name="msapplication-wide310x150logo" content="path/to/icon.png">
     `
 
-    const result = parseIE11Tiles(html)
+    const result = parseIE11Tiles(textParser, html)
 
     expect(result).toMatchObject([
       {

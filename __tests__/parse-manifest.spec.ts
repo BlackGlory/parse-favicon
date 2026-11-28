@@ -1,27 +1,39 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, test, expect, vi, afterAll } from 'vitest'
 import { getErrorAsync } from 'return-style'
 import { dedent } from 'extra-tags'
 import { parseManifest } from '@src/parse-manifest.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 describe('parseManifest', () => {
   test('call fetcher to get resource', async () => {
-    const fetcher = vi.fn(() => { throw new Error() })
+    const fetchText = vi.fn(() => { throw new Error() })
     const html = `
       <link rel="manifest" href="path/to/manifest.webmanifest">
     `
 
-    await getErrorAsync(() => parseManifest(html, fetcher))
+    await getErrorAsync(() => parseManifest({
+      textParser
+    , fetchText
+    , html
+    }))
 
-    expect(fetcher).toBeCalledWith('path/to/manifest.webmanifest')
+    expect(fetchText).toBeCalledWith('path/to/manifest.webmanifest')
   })
 
   test('manifest cannot fetch', async () => {
-    const fetcher = () => { throw new Error() }
+    const fetchText = () => { throw new Error() }
     const html = `
       <link rel="manifest" href="path/to/manifest.webmanifest">
     `
 
-    const result = await parseManifest(html, fetcher)
+    const result = await parseManifest({
+      textParser
+    , fetchText
+    , html
+    })
 
     expect(result).toEqual([])
   })
@@ -51,7 +63,11 @@ describe('parseManifest', () => {
         }
       `
 
-      const result = await parseManifest(html, () => manifest)
+      const result = await parseManifest({
+        textParser
+      , fetchText: () => manifest
+      , html
+      })
 
       expect(result).toMatchObject([
         {
@@ -93,7 +109,11 @@ describe('parseManifest', () => {
         }
       `
 
-      const result = await parseManifest(html, () => manifest)
+      const result = await parseManifest({
+        textParser
+      , fetchText: () => manifest
+      , html
+      })
 
       expect(result).toMatchObject([
         {
@@ -111,7 +131,11 @@ describe('parseManifest', () => {
       `
       const manifest = dedent`{}`
 
-      const result = await parseManifest(html, () => manifest)
+      const result = await parseManifest({
+        textParser
+      , fetchText: () => manifest
+      , html
+      })
 
       expect(result).toMatchObject([])
     })

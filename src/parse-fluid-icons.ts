@@ -1,9 +1,9 @@
-import { parseHTML } from '@utils/parse-html.js'
+import { TextParser } from '@utils/text-parser.js'
 import { extractIconsFromLinkElements } from '@utils/link-element-utils.js'
 import { IIcon } from '@src/types.js'
 
-export function parseFluidIcons(html: string): IIcon[] {
-  const document = parseHTML(html)
+export function parseFluidIcons(textParser: TextParser, html: string): IIcon[] {
+  const document = textParser.parseHTML(html)
 
   return extractIconsFromLinkElements(
     document

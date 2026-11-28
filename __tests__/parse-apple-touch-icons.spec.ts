@@ -1,5 +1,9 @@
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, afterAll } from 'vitest'
 import { parseAppleTouchIcons } from '@src/parse-apple-touch-icons.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 describe('parseAppleTouchIcons', () => {
   describe('apple-touch-icon', () => {
@@ -9,7 +13,7 @@ describe('parseAppleTouchIcons', () => {
         <link rel="apple-touch-icon" href="path/to/icon.png">
       `
 
-      const result = parseAppleTouchIcons(html)
+      const result = parseAppleTouchIcons(textParser, html)
 
       expect(result).toMatchObject([
         {
@@ -27,7 +31,7 @@ describe('parseAppleTouchIcons', () => {
         <link rel="apple-touch-icon" type="image/png" href="path/to/icon-2.png">
       `
 
-      const result = parseAppleTouchIcons(html)
+      const result = parseAppleTouchIcons(textParser, html)
 
       expect(result).toMatchObject([
         {
@@ -54,7 +58,7 @@ describe('parseAppleTouchIcons', () => {
         <link rel="apple-touch-icon" sizes="any" href="path/to/icon-5.svg">
       `
 
-      const result = parseAppleTouchIcons(html)
+      const result = parseAppleTouchIcons(textParser, html)
 
       expect(result).toMatchObject([
         {
@@ -98,7 +102,7 @@ describe('parseAppleTouchIcons', () => {
         <link rel="apple-touch-icon-precomposed" href="path/to/icon.png">
       `
 
-      const result = parseAppleTouchIcons(html)
+      const result = parseAppleTouchIcons(textParser, html)
       expect(result).toMatchObject([
         {
           url: 'path/to/icon.png'
@@ -115,7 +119,7 @@ describe('parseAppleTouchIcons', () => {
         <link rel="apple-touch-icon-precomposed" type="image/png" href="path/to/icon-2.png">
       `
 
-      const result = parseAppleTouchIcons(html)
+      const result = parseAppleTouchIcons(textParser, html)
       expect(result).toMatchObject([
         {
           url: 'path/to/icon-1.png'
@@ -141,7 +145,7 @@ describe('parseAppleTouchIcons', () => {
         <link rel="apple-touch-icon-precomposed" sizes="any" href="path/to/icon-5.svg">
       `
 
-      const result = parseAppleTouchIcons(html)
+      const result = parseAppleTouchIcons(textParser, html)
 
       expect(result).toMatchObject([
         {

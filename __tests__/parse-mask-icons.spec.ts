@@ -1,5 +1,9 @@
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, afterAll } from 'vitest'
 import { parseMaskIcons } from '@src/parse-mask-icons.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 describe('parseMackIcons', () => {
   test('basic', () => {
@@ -8,7 +12,7 @@ describe('parseMackIcons', () => {
       <link rel="mask-icon" href="path/to/icon.svg">
     `
 
-    const result = parseMaskIcons(html)
+    const result = parseMaskIcons(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -26,7 +30,7 @@ describe('parseMackIcons', () => {
       <link rel="mask-icon" type="image/svg+xml" href="path/to/icon-2.svg">
     `
 
-    const result = parseMaskIcons(html)
+    const result = parseMaskIcons(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -53,7 +57,7 @@ describe('parseMackIcons', () => {
       <link rel="mask-icon" sizes="any" href="path/to/icon-5.svg">
     `
 
-    const result = parseMaskIcons(html)
+    const result = parseMaskIcons(textParser, html)
 
     expect(result).toMatchObject([
       {

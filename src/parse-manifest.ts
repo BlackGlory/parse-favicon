@@ -2,7 +2,7 @@ import { queryAll, css } from '@blackglory/query'
 import { map } from 'extra-promise'
 import * as Iter from 'iterable-operator'
 import { pipe } from 'extra-utils'
-import { parseHTML } from '@utils/parse-html.js'
+import { TextParser } from '@utils/text-parser.js'
 import { isAbsoluteOrRelativeURLString } from '@utils/is-absolute-or-relative-url-string.js'
 import { mergeRelativeURLs } from '@utils/merge-relative-urls.js'
 import { parseSpaceSeparatedSizes } from '@utils/parse-space-separated-sizes.js'
@@ -19,11 +19,12 @@ interface IManifest {
   }>
 }
 
-export async function parseManifest(
+export async function parseManifest({ textParser, fetchText, html }: {
   html: string
-, fetchText: TextFetcher
-): Promise<IIcon[]> {
-  const document = parseHTML(html)
+  fetchText: TextFetcher
+  textParser: TextParser
+}): Promise<IIcon[]> {
+  const document = textParser.parseHTML(html)
   const manifestUrls = extractManifestURLs(document)
   const results = await map(manifestUrls, async url => {
     const text = await getResultAsync(() => fetchText(url))

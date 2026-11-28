@@ -2,8 +2,7 @@ import { queryAll, xpath, css } from '@blackglory/query'
 import { map } from 'extra-promise'
 import * as Iter from 'iterable-operator'
 import { pipe } from 'extra-utils'
-import { parseHTML } from '@utils/parse-html.js'
-import { parseXML } from '@utils/parse-xml.js'
+import { TextParser } from '@utils/text-parser.js'
 import { isAbsoluteOrRelativeURLString } from '@utils/is-absolute-or-relative-url-string.js'
 import { mergeRelativeURLs } from '@utils/merge-relative-urls.js'
 import { extractAttributes } from '@utils/extract-attributes.js'
@@ -12,11 +11,12 @@ import { isElement } from 'extra-dom'
 import { flatten, toArray } from 'iterable-operator'
 import { getResultAsync } from 'return-style'
 
-export async function parseIEConfig(
+export async function parseIEConfig({ textParser, fetchText, html }: {
+  textParser: TextParser
+  fetchText: TextFetcher
   html: string
-, fetchText: TextFetcher
-): Promise<IIcon[]> {
-  const document = parseHTML(html)
+}): Promise<IIcon[]> {
+  const document = textParser.parseHTML(html)
   const configUrls = extractConfigURLs(document)
   const icons = await map(configUrls, extractIconsFromURL)
   return toArray(flatten(icons))
@@ -24,7 +24,11 @@ export async function parseIEConfig(
   async function extractIconsFromURL(url: string): Promise<IIcon[]> {
     const text = await getResultAsync(() => fetchText(url))
     if (text) {
-      return parseIEConfigIcons(text, url)
+      return parseIEConfigIcons({
+        textParser
+      , xml: text
+      , configUrl: url
+      })
     } else {
       return []
     }
@@ -45,8 +49,12 @@ function extractConfigURLs(document: Document): string[] {
   )
 }
 
-function parseIEConfigIcons(xml: string, configUrl: string): IIcon[] {
-  const document = parseXML(xml)
+function parseIEConfigIcons({ textParser, xml, configUrl }: {
+  textParser: TextParser
+  xml: string
+  configUrl: string
+}): IIcon[] {
+  const document = textParser.parseXML(xml)
   return [
     ...extractIEConfigIcons(
       document

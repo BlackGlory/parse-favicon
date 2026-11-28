@@ -1,5 +1,9 @@
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, afterAll } from 'vitest'
 import { parseFluidIcons } from '@src/parse-fluid-icons.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 describe('parseFluidIcons', () => {
   test('basic', () => {
@@ -8,7 +12,7 @@ describe('parseFluidIcons', () => {
       <link rel="fluid-icon" href="path/to/icon.png">
     `
 
-    const result = parseFluidIcons(html)
+    const result = parseFluidIcons(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -26,7 +30,7 @@ describe('parseFluidIcons', () => {
       <link rel="fluid-icon" type="image/png" href="path/to/icon-2.png">
     `
 
-    const result = parseFluidIcons(html)
+    const result = parseFluidIcons(textParser, html)
 
     expect(result).toMatchObject([
       {
@@ -52,7 +56,7 @@ describe('parseFluidIcons', () => {
       <link rel="fluid-icon" sizes="128x128 256x256" href="path/to/icon-4.png">
     `
 
-    const result = parseFluidIcons(html)
+    const result = parseFluidIcons(textParser, html)
 
     expect(result).toMatchObject([
       {

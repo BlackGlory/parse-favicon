@@ -1,5 +1,9 @@
-import { test, expect } from 'vitest'
+import { test, expect, afterAll } from 'vitest'
 import { parseWindows8Tiles } from '@src/parse-windows8-tiles.js'
+import { TextParser } from '@utils/text-parser.js'
+
+const textParser = new TextParser()
+afterAll(() => textParser.dispose())
 
 test('parseWindows8Tiles', () => {
   const html = `
@@ -7,7 +11,7 @@ test('parseWindows8Tiles', () => {
     <meta name="msapplication-TileImage" content="path/to/icon.png">
   `
 
-  const result = parseWindows8Tiles(html)
+  const result = parseWindows8Tiles(textParser, html)
 
   expect(result).toMatchObject([
     {
