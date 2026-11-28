@@ -1,11 +1,11 @@
+import { describe, test, expect, vi } from 'vitest'
 import { getErrorAsync } from 'return-style'
 import { dedent } from 'extra-tags'
 import { parseManifest } from '@src/parse-manifest.js'
-import { jest } from '@jest/globals'
 
 describe('parseManifest', () => {
   test('call fetcher to get resource', async () => {
-    const fetcher = jest.fn(() => { throw new Error() })
+    const fetcher = vi.fn(() => { throw new Error() })
     const html = `
       <link rel="manifest" href="path/to/manifest.webmanifest">
     `

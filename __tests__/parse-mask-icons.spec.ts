@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { parseMaskIcons } from '@src/parse-mask-icons.js'
 
 describe('parseMackIcons', () => {

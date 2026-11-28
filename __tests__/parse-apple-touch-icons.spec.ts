@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { parseAppleTouchIcons } from '@src/parse-apple-touch-icons.js'
 
 describe('parseAppleTouchIcons', () => {

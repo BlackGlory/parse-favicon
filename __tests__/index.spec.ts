@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { isntEmptyArray } from '@blackglory/prelude'
 import { parseFavicon } from '@src/index.js'
 import { toArray, lastValueFrom } from 'rxjs'

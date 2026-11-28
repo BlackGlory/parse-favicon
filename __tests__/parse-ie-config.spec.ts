@@ -1,11 +1,11 @@
+import { describe, test, it, expect, vi } from 'vitest'
 import { getErrorAsync } from 'return-style'
 import { dedent } from 'extra-tags'
 import { parseIEConfig } from '@src/parse-ie-config.js'
-import { jest } from '@jest/globals'
 
 describe('parseIEConfig', () => {
   it('call fetcher to get resource', async () => {
-    const fetcher = jest.fn(() => { throw new Error() })
+    const fetcher = vi.fn(() => { throw new Error() })
     const html = `
       <meta name="msapplication-config" content="path/to/ieconfig.xml">
     `

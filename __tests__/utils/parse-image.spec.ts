@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { getErrorAsync } from 'return-style'
 import { parseImage, UnknownImageFormatError } from '@utils/parse-image.js'
 import * as path from 'path'

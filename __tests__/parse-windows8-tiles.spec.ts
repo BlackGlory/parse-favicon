@@ -1,3 +1,4 @@
+import { test, expect } from 'vitest'
 import { parseWindows8Tiles } from '@src/parse-windows8-tiles.js'
 
 test('parseWindows8Tiles', () => {

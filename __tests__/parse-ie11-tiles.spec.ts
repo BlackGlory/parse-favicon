@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import { parseIE11Tiles } from '@src/parse-ie11-tiles.js'
 
 describe('parseIE11Tiles', () => {
